@@ -1,0 +1,55 @@
+{% extends 'base.html' %}
+{% block title %}Room: {{ room }} - Chat App{% endblock %}
+{% block content %}
+<h2>Room: {{ room }}</h2>
+<div class="chat-box mb-3" id="chat-box">
+    {% for msg in messages %}
+        <div>{{ msg }}</div>
+    {% endfor %}
+</div>
+<form id="chat-form">
+    <div class="input-group">
+        <input type="text" class="form-control" id="message" autocomplete="off" placeholder="Type your message...">
+        <button class="btn btn-primary" type="submit">Send</button>
+    </div>
+</form>
+<button class="btn btn-secondary mt-2" id="leave-btn">Leave Room</button>
+{% endblock %}
+{% block scripts %}
+<script>
+    var socket = io();
+    var room = "{{ room }}";
+    socket.emit('join', {room: room});
+    var chatBox = document.getElementById('chat-box');
+    var form = document.getElementById('chat-form');
+    var messageInput = document.getElementById('message');
+    var leaveBtn = document.getElementById('leave-btn');
+    form.onsubmit = function(e) {
+        e.preventDefault();
+        var msg = messageInput.value;
+        if(msg.trim() !== '') {
+            socket.emit('send_message', {room: room, msg: msg});
+            messageInput.value = '';
+        }
+    };
+    socket.on('message', function(data) {
+        var div = document.createElement('div');
+        div.textContent = data.msg;
+        chatBox.appendChild(div);
+        chatBox.scrollTop = chatBox.scrollHeight;
+    });
+    socket.on('status', function(data) {
+        var div = document.createElement('div');
+        div.innerHTML = '<em>' + data.msg + '</em>';
+        chatBox.appendChild(div);
+        chatBox.scrollTop = chatBox.scrollHeight;
+    });
+    leaveBtn.onclick = function() {
+        socket.emit('leave', {room: room});
+        window.location.href = '/';
+    };
+    window.onbeforeunload = function() {
+        socket.emit('leave', {room: room});
+    };
+</script>
+{% endblock %}

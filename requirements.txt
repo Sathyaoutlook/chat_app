@@ -1,0 +1,9 @@
+Flask
+Flask-SocketIO
+Flask-Login
+Flask-WTF
+WTForms
+redis
+python-socketio[client]
+eventlet
+gunicorn

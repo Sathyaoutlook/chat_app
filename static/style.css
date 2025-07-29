@@ -1,0 +1,2 @@
+body { background: #f8f9fa; }
+.chat-box { height: 400px; overflow-y: scroll; background: #fff; border: 1px solid #ddd; padding: 1rem; }
